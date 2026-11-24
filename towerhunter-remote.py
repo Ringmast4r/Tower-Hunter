@@ -4,6 +4,7 @@ TowerHunter v3.0 - Remote Mode
 Runs locally but pulls cell/GPS data from ClockworkPi over SSH
 """
 
+import os
 import subprocess
 import json
 import csv
@@ -219,7 +220,10 @@ class TowerHunter:
         if row: return {'lat': row[0], 'lon': row[1], 'accuracy': row[2], 'source': row[3], 'cached': True}
         try:
             cid = int(cell_id, 16) if cell_id.startswith('0') else int(cell_id)
-            url = f"https://opencellid.org/cell/get?key=pk.9e04e901e53ee76046bc53c03718916a&mcc={mcc}&mnc={mnc}&lac={lac}&cellid={cid}&format=json"
+            opencellid_key = os.environ.get('OPENCELLID_KEY', '')
+            if not opencellid_key:
+                return None
+            url = f"https://opencellid.org/cell/get?key={opencellid_key}&mcc={mcc}&mnc={mnc}&lac={lac}&cellid={cid}&format=json"
             req = urllib.request.Request(url, headers={'User-Agent': 'TowerHunter/3.0'})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 d = json.loads(resp.read().decode())
@@ -318,7 +322,7 @@ class TowerHunter:
         with data_lock:
             current_data['device_info'] = dev
         print(f"  {dev['manufacturer']} {dev['model']}")
-        print(f"  IMEI: {dev['imei']} | Phone: {dev['phone']}")
+        print(f"  Dashboard: http://0.0.0.0:{CONFIG['web_port']}")
         print(f"  Dashboard: http://localhost:{CONFIG['web_port']}")
         print(f"{'='*60}\n")
         try:

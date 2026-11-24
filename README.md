@@ -51,14 +51,15 @@ TowerHunter is a field tool that continuously monitors and logs cellular network
 
 ### Cell Tower Logging
 - Captures MCC, MNC, LAC, TAC, and Cell ID from your cellular modem
-- Records operator name, access technology (LTE, 3G, etc.), and signal metrics
-- Logs RSRP and RSRQ values for signal quality analysis
+- Records band, channel, downlink and uplink frequency, site number, and sector
+- Logs RSRP, RSRQ, RSSI, and SINR
+- Records how long the current sector has been held, and when the band changes
 - Stores data in SQLite database and daily CSV files
 
 ### GPS Integration
-- Correlates cell tower connections with your physical location
-- Calculates distance to connected tower using OpenCellID lookups
-- Tracks speed, heading, and altitude via gpsd
+- Reads a fix from the modem's GPS engine
+- Calculates distance to the connected tower when `OPENCELLID_KEY` is set
+- Tracks speed, heading, and altitude when a fix is present
 
 ### Anomaly Detection
 Alerts are generated for potentially suspicious activity:
@@ -145,8 +146,9 @@ Access at `http://localhost:8889`
 ## `> web_interface`
 
 ### Live Dashboard (port 8888)
-- Real-time cell tower and GPS data
-- Signal strength graphs
+The page is `dashboard.html` in this repo.
+- Serving sector, frequency, site, and sector number across the top of the page
+- Signal, GPS, link, battery, and band changes
 - Alert notifications
 - Tower history
 
@@ -239,7 +241,7 @@ Rapid tower switching or unusually strong signals *could* indicate an IMSI catch
 ## `> limitations`
 
 - Requires root/sudo for modemmanager access
-- OpenCellID API has rate limits (uses free public key)
+- Set `OPENCELLID_KEY` in the environment to look up a tower. The key is not stored in this repo.
 - GPS fix required for location correlation
 - Tower location accuracy varies (OpenCellID is crowdsourced)
 - Only detects anomalies based on simple heuristics

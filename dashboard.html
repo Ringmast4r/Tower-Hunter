@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TowerHunter - SimTrack</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --bg-input: #0f3460;
+            --accent: #e94560;
+            --accent-hover: #ff6b6b;
+            --text: #eee;
+            --text-dim: #8892b0;
+            --success: #00ff88;
+            --warning: #ff9500;
+            --danger: #ff4757;
+            --wifi-color: #00d9ff;
+            --cell-color: #e94560;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: var(--bg-card);
+            border-radius: 15px;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.2);
+        }
+        .header h1 {
+            font-size: 2.2em;
+            background: linear-gradient(90deg, var(--cell-color), var(--wifi-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .header h1:hover { transform: scale(1.02); }
+        .tower-emoji {
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: inline-block;
+            -webkit-text-fill-color: initial;
+        }
+        .tower-emoji:hover { transform: scale(1.3) rotate(10deg); }
+        .header p { color: var(--text-dim); margin-top: 8px; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.15);
+        }
+        .card h3 {
+            color: var(--wifi-color);
+            font-size: 1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .card h3 span { font-size: 1.3em; }
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9em;
+        }
+        .stat:last-child { border-bottom: none; }
+        .stat-label { color: var(--text-dim); }
+        .stat-value { color: var(--text); font-family: 'Consolas', monospace; font-weight: 500; text-align: right; }
+        .stat-value.wrap { max-width: 68%; word-break: break-word; }
+        .signal-bar {
+            height: 10px;
+            background: var(--bg-input);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .signal-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--danger) 0%, var(--warning) 50%, var(--success) 100%);
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+        .alert {
+            background: rgba(255, 71, 87, 0.15);
+            border-left: 3px solid var(--danger);
+            padding: 10px 12px;
+            margin: 6px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85em;
+        }
+        .alert-high { border-color: var(--danger); background: rgba(255, 71, 87, 0.2); }
+        .alert-medium { border-color: var(--warning); background: rgba(255, 149, 0, 0.15); }
+        .alert-low { border-color: #d29922; background: rgba(210, 153, 34, 0.1); }
+        .clickable { cursor: pointer; }
+        .clickable:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(233, 69, 96, 0.25); }
+        .history-item {
+            font-size: 0.8em;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            justify-content: space-between;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 90%;
+            max-height: 85%;
+            overflow-y: auto;
+            border: 1px solid var(--accent);
+            box-shadow: 0 10px 40px rgba(233, 69, 96, 0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 15px;
+        }
+        .modal-header h2 { color: var(--wifi-color); }
+        .close-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.3em;
+            transition: all 0.3s;
+        }
+        .close-btn:hover { background: var(--accent-hover); transform: rotate(90deg); }
+        .tower-list { max-height: 550px; overflow-y: auto; }
+        .tower-item {
+            background: var(--bg-card);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .tower-item:hover { border-color: var(--accent); box-shadow: 0 6px 20px rgba(233, 69, 96, 0.2); }
+        .tower-item h4 {
+            color: var(--wifi-color);
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .tower-item .details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+        .tower-stat-tile {
+            background: var(--bg-input);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 3px solid var(--accent);
+        }
+        .tower-stat-tile .label {
+            color: var(--text-dim);
+            font-size: 0.75em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .tower-stat-tile .value {
+            color: var(--text);
+            font-size: 1.1em;
+            font-weight: 600;
+            font-family: 'Consolas', monospace;
+        }
+        .tower-stat-tile.highlight .value { color: var(--wifi-color); }
+        .tower-stat-tile.times .value { color: var(--success); }
+        .tower-stat-tile.wide { grid-column: span 2; }
+        .tower-stat-tile.full { grid-column: span 3; }
+        .about-section { margin: 18px 0; }
+        .about-section h4 { color: var(--success); margin-bottom: 10px; font-size: 1.1em; }
+        .about-section p { color: var(--text-dim); font-size: 0.9em; line-height: 1.6; margin-bottom: 8px; }
+        .term {
+            display: flex;
+            margin: 10px 0;
+            padding: 10px;
+            background: var(--bg-input);
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+        .term-name { color: var(--warning); font-weight: bold; min-width: 90px; }
+        .term-desc { color: var(--text); font-size: 0.88em; }
+        .log-table { width: 100%; font-size: 0.75em; border-collapse: collapse; }
+        .log-table th {
+            background: var(--bg-dark);
+            color: var(--wifi-color);
+            padding: 10px 6px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+        }
+        .log-table td { padding: 8px 6px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .log-table tr:hover { background: rgba(233, 69, 96, 0.1); }
+        .log-table .anomaly-row { background: rgba(255, 71, 87, 0.15); }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-dim);
+            font-size: 0.85em;
+            margin-top: 20px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-hover); }
+.radio-bar { display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); border-radius: 10px; padding: 14px 20px; margin: 0 auto 15px; border: 2px solid var(--wifi-color); max-width: 1400px; } .radio-main { font-family: Consolas, monospace; font-size: 1.05em; color: var(--text); line-height: 1.4; } .radio-sub { font-family: Consolas, monospace; font-size: 0.92em; color: var(--text-dim); line-height: 1.4; } .gps-status-bar {            display: flex;            justify-content: space-between;            align-items: center;            background: var(--bg-card);            border-radius: 10px;            padding: 12px 20px;            margin-bottom: 15px;            border: 2px solid var(--danger);            max-width: 1400px;            margin-left: auto;            margin-right: auto;        }        .gps-status-bar.has-fix {            border-color: var(--success);        }        .gps-indicator {            display: flex;            align-items: center;            gap: 10px;            font-weight: bold;            font-size: 1.1em;        }        .gps-icon { font-size: 1.5em; }        .gps-status { color: var(--danger); }        .gps-status-bar.has-fix .gps-status { color: var(--success); }        .gps-coords {            font-family: Consolas, monospace;            font-size: 1.1em;            color: var(--text);        }        .gps-sats {            color: var(--text-dim);            font-size: 0.95em;        }        .sat-icon { font-size: 1.1em; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 onclick="showAboutModal()"><span class="tower-emoji" onclick="event.stopPropagation(); showLogsModal();">&#x1F5FC;</span> TOWERHUNTER</h1>
+        <p>Cell Tower Logger & Anomaly Detector | <span id="updateTime">--</span></p>
+    </div>
+<div class="radio-bar" id="radioBar">
+        <div class="radio-main" id="radioMain">waiting for the modem</div>
+        <div class="radio-sub" id="radioSub"></div>
+    </div>
+<!-- GPS Status Bar -->    <div class="gps-status-bar" id="gpsStatusBar">        <div class="gps-indicator" id="gpsIndicator">            <span class="gps-icon">&#x1F6F0;</span>            <span class="gps-status" id="gpsStatus">NO FIX</span>        </div>        <div class="gps-coords" id="gpsCoords">--</div>        <div class="gps-sats"><span class="sat-icon">&#x1F4E1;</span> <span id="gpsSatsTop">0</span> sats</div>    </div>
+
+    <div class="grid">
+        <!-- Device Info Card -->
+        <div class="card">
+            <h3><span>&#x1F4F1;</span> Device Info</h3>
+            <div class="stat"><span class="stat-label">IMEI</span><span class="stat-value" id="imei">--</span></div>
+            <div class="stat"><span class="stat-label">IMSI</span><span class="stat-value" id="imsi">--</span></div>
+            <div class="stat"><span class="stat-label">ICCID</span><span class="stat-value" id="iccid">--</span></div>
+            <div class="stat"><span class="stat-label">Phone #</span><span class="stat-value" id="phone">--</span></div>
+            <div class="stat"><span class="stat-label">APN</span><span class="stat-value" id="apn">--</span></div>
+            <div class="stat"><span class="stat-label">Firmware</span><span class="stat-value" id="firmware">--</span></div>
+        </div>
+
+        <!-- Connection Info Card -->
+        <div class="card">
+            <h3><span>&#x1F4E1;</span> Connection</h3>
+            <div class="stat"><span class="stat-label">Duration</span><span class="stat-value" id="connDuration">--</span></div>
+            <div class="stat"><span class="stat-label">Started</span><span class="stat-value" id="connStart">--</span></div>
+            <div class="stat"><span class="stat-label">Registration</span><span class="stat-value" id="registration">--</span></div>
+            <div class="stat"><span class="stat-label">IP Type</span><span class="stat-value" id="ipType">--</span></div>
+            <div class="stat"><span class="stat-label">Roaming</span><span class="stat-value" id="roaming">--</span></div>
+            <div class="stat"><span class="stat-label">Power State</span><span class="stat-value" id="powerState">--</span></div>
+            <div class="stat"><span class="stat-label">Packet State</span><span class="stat-value" id="packetState">--</span></div>
+            <div class="stat"><span class="stat-label">Line name</span><span class="stat-value" id="lineName">--</span></div>
+            <div class="stat"><span class="stat-label">IPv4</span><span class="stat-value wrap" id="ipv4">--</span></div>
+            <div class="stat"><span class="stat-label">IPv6</span><span class="stat-value wrap" id="ipv6">--</span></div>
+            <div class="stat"><span class="stat-label">Radio mode</span><span class="stat-value wrap" id="radioMode">--</span></div>
+            <div class="stat"><span class="stat-label">Carrier profile</span><span class="stat-value" id="carrierConfig">--</span></div>
+        </div>
+
+        <!-- Tower Location Card -->
+        <div class="card">
+            <h3><span>&#x1F5FC;</span> Current Tower</h3>
+            <div class="stat"><span class="stat-label">Cell ID</span><span class="stat-value" id="cellId">--</span></div>
+            <div class="stat"><span class="stat-label">MCC.MNC</span><span class="stat-value" id="mccMnc">--</span></div>
+            <div class="stat"><span class="stat-label">LAC/TAC</span><span class="stat-value" id="lacTac">--</span></div>
+            <div class="stat"><span class="stat-label">Operator</span><span class="stat-value" id="operator">--</span></div>
+            <div class="stat"><span class="stat-label">Technology</span><span class="stat-value" id="accessTech">--</span></div>
+            <div class="stat"><span class="stat-label">Band</span><span class="stat-value" id="band">--</span></div>
+            <div class="stat"><span class="stat-label">Channel</span><span class="stat-value" id="earfcn">--</span></div>
+            <div class="stat"><span class="stat-label">PCI</span><span class="stat-value" id="pci">--</span></div>
+            <div class="stat"><span class="stat-label">Bandwidth</span><span class="stat-value" id="bandwidth">--</span></div>
+            <div class="stat"><span class="stat-label">Downlink</span><span class="stat-value" id="dlMhz">--</span></div>
+            <div class="stat"><span class="stat-label">Uplink</span><span class="stat-value" id="ulMhz">--</span></div>
+            <div class="stat"><span class="stat-label">Site</span><span class="stat-value" id="enbId">--</span></div>
+            <div class="stat"><span class="stat-label">Sector</span><span class="stat-value" id="sector">--</span></div>
+            <div class="stat"><span class="stat-label">On this sector</span><span class="stat-value" id="heldFor">--</span></div>
+            <div class="stat"><span class="stat-label">Band changes</span><span class="stat-value wrap" id="bandChanges">--</span></div>
+            <div class="stat"><span class="stat-label">Mode</span><span class="stat-value" id="opMode">--</span></div>
+            <div class="stat"><span class="stat-label">Tower Position</span><span class="stat-value" id="towerPos">--</span></div>
+            <div class="stat"><span class="stat-label">Distance</span><span class="stat-value" id="towerDist">--</span></div>
+        </div>
+
+        <!-- Signal Card -->
+        <div class="card">
+            <h3><span>&#x1F4F6;</span> Signal Strength</h3>
+            <div class="stat"><span class="stat-label">Quality</span><span class="stat-value" id="signalQuality">--%</span></div>
+            <div class="signal-bar"><div class="signal-fill" id="signalBar" style="width: 0%"></div></div>
+            <div class="stat" style="margin-top:12px"><span class="stat-label">RSRP</span><span class="stat-value" id="rsrp">-- dBm</span></div>
+            <div class="stat"><span class="stat-label">RSRQ</span><span class="stat-value" id="rsrq">-- dB</span></div>
+            <div class="stat"><span class="stat-label">RSSI</span><span class="stat-value" id="rssi">-- dBm</span></div>
+            <div class="stat"><span class="stat-label">SINR</span><span class="stat-value" id="sinr">-- dB</span></div>
+        </div>
+
+        <div class="card">
+            <h3><span>&#x1F50B;</span> Power</h3>
+            <div class="stat"><span class="stat-label">Battery</span><span class="stat-value" id="battery">--</span></div>
+            <div class="stat"><span class="stat-label">Charge</span><span class="stat-value" id="batteryStatus">--</span></div>
+            <div class="stat"><span class="stat-label">Pack</span><span class="stat-value" id="batteryVolts">--</span></div>
+            <div class="stat"><span class="stat-label">Modem rail</span><span class="stat-value" id="modemVolts">--</span></div>
+            <div class="stat"><span class="stat-label">Power cord</span><span class="stat-value" id="acOnline">--</span></div>
+        </div>
+
+        <!-- GPS Card -->
+        <div class="card">
+            <h3><span>&#x1F4CD;</span> GPS Position</h3>
+            <div class="stat"><span class="stat-label">Latitude</span><span class="stat-value" id="gpsLat">--</span></div>
+            <div class="stat"><span class="stat-label">Longitude</span><span class="stat-value" id="gpsLon">--</span></div>
+            <div class="stat"><span class="stat-label">Altitude</span><span class="stat-value" id="gpsAlt">--</span></div>
+            <div class="stat"><span class="stat-label">Speed</span><span class="stat-value" id="gpsSpeed">--</span></div>
+            <div class="stat"><span class="stat-label">Satellites</span><span class="stat-value" id="gpsSats">--</span></div>
+        </div>
+
+        <!-- Stats Card -->
+        <div class="card clickable" onclick="showTowerModal()">
+            <h3><span>&#x1F4CA;</span> Statistics (Click for Towers)</h3>
+            <div class="stat"><span class="stat-label">DB Total</span><span class="stat-value" id="dbTotalReadings">0</span></div>
+            <div class="stat"><span class="stat-label">Session Readings</span><span class="stat-value" id="totalReadings">0</span></div>
+            <div class="stat"><span class="stat-label">DB Towers</span><span class="stat-value" id="dbUniqueTowers">0</span></div>
+            <div class="stat"><span class="stat-label">Session Towers</span><span class="stat-value" id="uniqueTowers">0</span></div>
+            <div class="stat"><span class="stat-label">Tower Changes</span><span class="stat-value" id="towerChanges">0</span></div>
+            <div class="stat"><span class="stat-label">Session Start</span><span class="stat-value" id="sessionStart">--</span></div>
+        </div>
+
+        <!-- Alerts Card -->
+        <div class="card">
+            <h3><span>&#x26A0;&#xFE0F;</span> Alerts</h3>
+            <div id="alertsList">
+                <p style="color:var(--success);font-size:0.9em;">&#x2705; No anomalies detected</p>
+            </div>
+        </div>
+
+        <!-- History Card -->
+        <div class="card">
+            <h3><span>&#x1F4DC;</span> Recent History</h3>
+            <div id="historyList" style="max-height: 180px; overflow-y: auto;">
+                <p style="color:var(--text-dim);font-size:0.9em;">Collecting data...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tower List Modal -->
+    <div class="modal" id="towerModal">
+        <div class="modal-content" style="width: 800px; max-width: 95%;">
+            <div class="modal-header">
+                <h2>&#x1F5FC; Discovered Towers</h2>
+                <button class="close-btn" onclick="closeTowerModal()">&times;</button>
+            </div>
+            <div class="tower-list" id="towerList">Loading...</div>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content" style="width: 750px;">
+            <div class="modal-header">
+                <h2>&#x1F4D6; About TowerHunter</h2>
+                <button class="close-btn" onclick="closeAboutModal()">&times;</button>
+            </div>
+            <div class="about-section">
+                <h4>What is TowerHunter?</h4>
+                <p>TowerHunter (SimTrack) is a cell tower logging and anomaly detection tool. It monitors your cellular connection, tracks which towers you connect to, and alerts you to potentially suspicious activity that could indicate an IMSI catcher (fake cell tower).</p>
+            </div>
+            <div class="about-section">
+                <h4>Device Identifiers</h4>
+                <div class="term"><span class="term-name">IMEI</span><span class="term-desc">International Mobile Equipment Identity - A unique 15-digit number identifying your modem/phone hardware. Like a serial number for cellular devices.</span></div>
+                <div class="term"><span class="term-name">IMSI</span><span class="term-desc">International Mobile Subscriber Identity - A unique number stored on your SIM card that identifies you to the carrier. This is what IMSI catchers try to capture.</span></div>
+                <div class="term"><span class="term-name">ICCID</span><span class="term-desc">Integrated Circuit Card ID - The unique serial number printed on your physical SIM card.</span></div>
+                <div class="term"><span class="term-name">APN</span><span class="term-desc">Access Point Name - The gateway between the cellular network and the internet.</span></div>
+            </div>
+            <div class="about-section">
+                <h4>Cell Tower Identifiers</h4>
+                <div class="term"><span class="term-name">MCC</span><span class="term-desc">Mobile Country Code - 3 digits identifying the country. USA = 310-316, Canada = 302, UK = 234.</span></div>
+                <div class="term"><span class="term-name">MNC</span><span class="term-desc">Mobile Network Code - 2-3 digits identifying the carrier within a country.</span></div>
+                <div class="term"><span class="term-name">LAC</span><span class="term-desc">Location Area Code - Groups multiple cell towers into a "location area" for 2G/3G networks.</span></div>
+                <div class="term"><span class="term-name">TAC</span><span class="term-desc">Tracking Area Code - Similar to LAC but for 4G/LTE networks.</span></div>
+                <div class="term"><span class="term-name">Cell ID</span><span class="term-desc">A unique identifier for a specific cell tower sector.</span></div>
+            </div>
+            <div class="about-section">
+                <h4>Signal Measurements</h4>
+                <div class="term"><span class="term-name">RSRP</span><span class="term-desc">Reference Signal Received Power - Signal strength in dBm. Good: above -100 dBm.</span></div>
+                <div class="term"><span class="term-name">RSRQ</span><span class="term-desc">Reference Signal Received Quality - Signal quality in dB. Good: above -10 dB.</span></div>
+                <div class="term"><span class="term-name">RSSI</span><span class="term-desc">Received signal strength of the whole channel, in dBm.</span></div>
+                <div class="term"><span class="term-name">SINR</span><span class="term-desc">Signal to interference and noise, in dB. Higher is cleaner.</span></div>
+                <div class="term"><span class="term-name">Band / Channel</span><span class="term-desc">The LTE band and EARFCN your modem is camped on.</span></div>
+                <div class="term"><span class="term-name">PCI</span><span class="term-desc">Physical cell ID, the radio identity of this sector. It is not a count of phones on the tower.</span></div>
+            </div>
+            <div class="about-section">
+                <h4>Anomaly Detection</h4>
+                <p><strong style="color:var(--danger)">RAPID_TOWER_CHANGE:</strong> Multiple tower switches in a short time - could indicate an IMSI catcher forcing reconnection.</p>
+                <p><strong style="color:var(--warning)">UNUSUAL_MCC:</strong> Connected to a tower from a different country - highly suspicious.</p>
+                <p><strong style="color:#d29922">STRONG_SIGNAL:</strong> Unusually powerful signal might indicate a nearby fake tower.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logs/History Modal -->
+    <div class="modal" id="logsModal">
+        <div class="modal-content" style="width: 95%; max-width: 1300px;">
+            <div class="modal-header">
+                <h2>&#x1F4DC; Scan History (Last 500 Logs)</h2>
+                <button class="close-btn" onclick="closeLogsModal()">&times;</button>
+            </div>
+            <div style="max-height: 550px; overflow: auto;">
+                <table class="log-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Cell ID</th>
+                            <th>MCC.MNC</th>
+                            <th>LAC/TAC</th>
+                            <th>Operator</th>
+                            <th>Tech</th>
+                            <th>Band</th>
+                            <th>MHz down</th>
+                            <th>Site</th>
+                            <th>Sector</th>
+                            <th>Signal</th>
+                            <th>RSRP</th>
+                            <th>GPS</th>
+                            <th>Tower Dist</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr><td colspan="14" style="text-align:center;padding:30px;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        TowerHunter v3.0 | Updates every 3 seconds | Click &#x1F5FC; for scan history | Click TOWERHUNTER for help
+    </footer>
+
+    <script>
+        function mhz(v) {
+            return (v === null || v === undefined || v === '') ? '--' : v + ' MHz';
+        }
+        function shortBand(b) {
+            var m = String(b || '').match(/(\d+)/);
+            return m ? ('band ' + m[1]) : (b || '--');
+        }
+        function paintRadio(cell, link, power) {
+            var main = document.getElementById('radioMain');
+            var sub = document.getElementById('radioSub');
+            if (!main || !sub) return;
+            if (!cell || !cell.cell_id) {
+                main.textContent = 'waiting for the modem';
+                sub.textContent = '';
+                return;
+            }
+            var parts = [
+                shortBand(cell.band),
+                'channel ' + ((cell.earfcn === null || cell.earfcn === undefined) ? '--' : cell.earfcn),
+                mhz(cell.dl_mhz) + ' down',
+                mhz(cell.ul_mhz) + ' up',
+                'site ' + ((cell.enb_id === null || cell.enb_id === undefined) ? '--' : cell.enb_id),
+                'sector ' + ((cell.sector === null || cell.sector === undefined) ? '--' : cell.sector)
+            ];
+            if (cell.held_for) parts.push('held ' + cell.held_for);
+            main.textContent = parts.join('   ·   ');
+            var extra = [];
+            if (cell.band_changes && cell.band_changes.length) extra.push(bandStory(cell.band_changes));
+            if (link && link.registered_name) extra.push(link.registered_name);
+            if (cell.operator_name) extra.push(cell.operator_name);
+            if (link && link.apn) extra.push(link.apn);
+            if (power && power.battery_percent !== null && power.battery_percent !== undefined) {
+                extra.push(power.battery_percent + '% ' + (power.battery_status || ''));
+            }
+            sub.textContent = extra.join('   ·   ');
+        }
+
+        function bandStory(list) {
+            if (!list || !list.length) return 'none yet';
+            return list.slice(-3).map(function(c) {
+                var t = '';
+                if (c.at) {
+                    var d = new Date(c.at);
+                    t = isNaN(d.getTime()) ? c.at : d.toLocaleTimeString();
+                }
+                return shortBand(c.from) + ' → ' + shortBand(c.to) + (t ? ' at ' + t : '');
+            }).join(' · ');
+        }
+
+        function updateDashboard() {
+            fetch('/api/data')
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('updateTime').textContent = new Date().toLocaleTimeString();
+
+                    if (data.device_info) {
+                        document.getElementById('imei').textContent = data.device_info.imei || '--';
+                        document.getElementById('imsi').textContent = data.device_info.imsi || '--';
+                        document.getElementById('iccid').textContent = data.device_info.iccid || '--';
+                        document.getElementById('phone').textContent = data.device_info.phone || '--';
+                        document.getElementById('apn').textContent = data.device_info.apn || '--';
+                        document.getElementById('firmware').textContent = data.device_info.firmware || '--';
+                    }
+
+                    if (data.connection_info) {
+                        const dur = data.connection_info.duration || 0;
+                        const hrs = Math.floor(dur / 3600);
+                        const mins = Math.floor((dur % 3600) / 60);
+                        const secs = dur % 60;
+                        document.getElementById('connDuration').textContent = `${hrs}h ${mins}m ${secs}s`;
+                        document.getElementById('connStart').textContent = data.connection_info.start_time || '--';
+                        document.getElementById('registration').textContent = data.connection_info.registration || '--';
+                        document.getElementById('ipType').textContent = data.connection_info.ip_type || '--';
+                        document.getElementById('roaming').textContent = data.connection_info.roaming || '--';
+                        document.getElementById('powerState').textContent = data.connection_info.power_state || '--';
+                        document.getElementById('packetState').textContent = data.connection_info.packet_state || '--';
+                    }
+
+                    if (data.link) {
+                        document.getElementById('lineName').textContent = data.link.registered_name || '--';
+                        if (data.link.apn) document.getElementById('apn').textContent = data.link.apn;
+                        document.getElementById('ipv4').textContent = data.link.ipv4 || '--';
+                        document.getElementById('ipv6').textContent = data.link.ipv6 || '--';
+                        var allowed = data.link.mode_allowed || '';
+                        var pref = data.link.mode_preferred || '';
+                        document.getElementById('radioMode').textContent = allowed ? (allowed + (pref ? ', prefer ' + pref : '')) : '--';
+                        document.getElementById('carrierConfig').textContent = data.link.carrier_config || '--';
+                    }
+
+                    if (data.power) {
+                        var p = data.power;
+                        document.getElementById('battery').textContent = (p.battery_percent === null || p.battery_percent === undefined) ? '--' : (p.battery_percent + '%');
+                        document.getElementById('batteryStatus').textContent = p.battery_status || '--';
+                        document.getElementById('batteryVolts').textContent = (p.battery_volts === null || p.battery_volts === undefined) ? '--' : (p.battery_volts + ' V');
+                        document.getElementById('modemVolts').textContent = (p.modem_volts === null || p.modem_volts === undefined) ? '--' : (p.modem_volts + ' V');
+                        document.getElementById('acOnline').textContent = p.ac_online === true ? 'plugged in' : (p.ac_online === false ? 'on battery' : '--');
+                    }
+
+                    if (data.cell) {
+                        document.getElementById('cellId').textContent = data.cell.cell_id || '--';
+                        document.getElementById('mccMnc').textContent = `${data.cell.mcc || '--'}.${data.cell.mnc || '--'}`;
+                        var tacDec = (data.cell.tac_decimal === null || data.cell.tac_decimal === undefined) ? '' : ' (' + data.cell.tac_decimal + ')';
+                        document.getElementById('lacTac').textContent = `${data.cell.lac || '--'} / ${data.cell.tac || '--'}${tacDec}`;
+                        document.getElementById('operator').textContent = data.cell.operator_name || '--';
+                        document.getElementById('accessTech').textContent = data.cell.access_tech || '--';
+                        document.getElementById('band').textContent = shortBand(data.cell.band);
+                        document.getElementById('earfcn').textContent = (data.cell.earfcn === null || data.cell.earfcn === undefined) ? '--' : data.cell.earfcn;
+                        document.getElementById('dlMhz').textContent = mhz(data.cell.dl_mhz);
+                        document.getElementById('ulMhz').textContent = mhz(data.cell.ul_mhz);
+                        document.getElementById('enbId').textContent = (data.cell.enb_id === null || data.cell.enb_id === undefined) ? '--' : data.cell.enb_id;
+                        document.getElementById('sector').textContent = (data.cell.sector === null || data.cell.sector === undefined) ? '--' : data.cell.sector;
+                        document.getElementById('heldFor').textContent = data.cell.held_for || '--';
+                        document.getElementById('bandChanges').textContent = bandStory(data.cell.band_changes);
+                        document.getElementById('pci').textContent = (data.cell.pci === null || data.cell.pci === undefined) ? '--' : data.cell.pci;
+                        var down = data.cell.dl_bandwidth || '';
+                        var up = data.cell.ul_bandwidth || '';
+                        document.getElementById('bandwidth').textContent = down ? (down + (up && up !== down ? ' down / ' + up + ' up' : '')) : '--';
+                        document.getElementById('opMode').textContent = data.cell.operation_mode || '--';
+                    }
+                    paintRadio(data.cell, data.link, data.power);
+
+                    if (data.tower_location && data.tower_location.lat) {
+                        document.getElementById('towerPos').textContent = `${data.tower_location.lat.toFixed(4)}, ${data.tower_location.lon.toFixed(4)}`;
+                        if (data.tower_location.distance) {
+                            const dist = data.tower_location.distance;
+                            document.getElementById('towerDist').textContent = dist > 1000 ? `${(dist/1000).toFixed(2)} km` : `${dist.toFixed(0)} m`;
+                        } else {
+                            document.getElementById('towerDist').textContent = '--';
+                        }
+                    } else {
+                        document.getElementById('towerPos').textContent = '--';
+                        document.getElementById('towerDist').textContent = '--';
+                    }
+
+                    if (data.signal) {
+                        document.getElementById('signalQuality').textContent = `${data.signal.quality || 0}%`;
+                        document.getElementById('signalBar').style.width = `${data.signal.quality || 0}%`;
+                        document.getElementById('rsrp').textContent = (data.signal.rsrp === null || data.signal.rsrp === undefined) ? '-- dBm' : `${data.signal.rsrp} dBm`;
+                        document.getElementById('rsrq').textContent = (data.signal.rsrq === null || data.signal.rsrq === undefined) ? '-- dB' : `${data.signal.rsrq} dB`;
+                        document.getElementById('rssi').textContent = (data.signal.rssi === null || data.signal.rssi === undefined) ? '-- dBm' : `${data.signal.rssi} dBm`;
+                        document.getElementById('sinr').textContent = (data.signal.sinr === null || data.signal.sinr === undefined) ? '-- dB' : `${data.signal.sinr} dB`;
+                    }
+
+                    if (data.gps) {
+                        document.getElementById('gpsLat').textContent = data.gps.latitude ? data.gps.latitude.toFixed(6) : '--';
+                        document.getElementById('gpsLon').textContent = data.gps.longitude ? data.gps.longitude.toFixed(6) : '--';
+                        document.getElementById('gpsAlt').textContent = data.gps.altitude ? `${data.gps.altitude.toFixed(1)} m` : '--';
+                        document.getElementById('gpsSpeed').textContent = data.gps.speed ? `${(data.gps.speed * 3.6).toFixed(1)} km/h` : '--';
+                        document.getElementById('gpsSats').textContent = data.gps.satellites || '0';
+// Update GPS status bar
+                        const gpsBar = document.getElementById('gpsStatusBar');
+                        const gpsStatusEl = document.getElementById('gpsStatus');
+                        const gpsCoordsEl = document.getElementById('gpsCoords');
+                        const gpsSatsTopEl = document.getElementById('gpsSatsTop');
+                        if (data.gps.latitude && data.gps.longitude) {
+                            gpsBar.classList.add('has-fix');
+                            gpsStatusEl.textContent = 'GPS LOCK';
+                            gpsCoordsEl.textContent = data.gps.latitude.toFixed(6) + ', ' + data.gps.longitude.toFixed(6);
+                        } else {
+                            gpsBar.classList.remove('has-fix');
+                            gpsStatusEl.textContent = 'NO FIX';
+                            gpsCoordsEl.textContent = '--';
+                        }
+                        gpsSatsTopEl.textContent = data.gps.satellites || '0';
+                    }
+
+                    if (data.stats) {
+                        document.getElementById('dbTotalReadings').textContent = data.stats.db_total_readings || 0; document.getElementById('totalReadings').textContent = data.stats.total_readings || 0;
+                        document.getElementById('dbUniqueTowers').textContent = data.stats.db_unique_towers || 0; document.getElementById('uniqueTowers').textContent = data.stats.unique_towers || 0;
+                        document.getElementById('towerChanges').textContent = data.stats.tower_changes || 0;
+                        document.getElementById('sessionStart').textContent = data.stats.start_time ? new Date(data.stats.start_time).toLocaleTimeString() : '--';
+                    }
+
+                    const alertsDiv = document.getElementById('alertsList');
+                    if (data.alerts && data.alerts.length > 0) {
+                        alertsDiv.innerHTML = data.alerts.slice(-5).reverse().map(a =>
+                            `<div class="alert alert-${(a.severity || 'medium').toLowerCase()}">${a.type}: ${a.description}</div>`
+                        ).join('');
+                    } else {
+                        alertsDiv.innerHTML = '<p style="color:var(--success);font-size:0.9em;">&#x2705; No anomalies detected</p>';
+                    }
+
+                    const historyDiv = document.getElementById('historyList');
+                    if (data.history && data.history.length > 0) {
+                        historyDiv.innerHTML = data.history.slice(-10).reverse().map(h =>
+                            `<div class="history-item"><span>${new Date(h.timestamp).toLocaleTimeString()}</span><span style="color:var(--wifi-color)">${h.cell_id || '--'}</span><span>${h.signal}%</span></div>`
+                        ).join('');
+                    }
+                })
+                .catch(err => console.error('Update error:', err));
+        }
+
+        function showTowerModal() {
+            document.getElementById('towerModal').classList.add('active');
+            fetch('/api/towers')
+                .then(r => r.json())
+                .then(towers => {
+                    const list = document.getElementById('towerList');
+                    if (towers.length === 0) {
+                        list.innerHTML = '<p style="color:var(--text-dim);text-align:center;padding:30px;">No towers discovered yet</p>';
+                        return;
+                    }
+                    list.innerHTML = towers.map(t => `
+                        <div class="tower-item">
+                            <h4>&#x1F5FC; ${t.cell_id}</h4>
+                            <div class="details">
+                                <div class="tower-stat-tile highlight">
+                                    <div class="label">Operator</div>
+                                    <div class="value">${t.operator || '--'}</div>
+                                </div>
+                                <div class="tower-stat-tile">
+                                    <div class="label">MCC.MNC</div>
+                                    <div class="value">${t.mcc}.${t.mnc}</div>
+                                </div>
+                                <div class="tower-stat-tile">
+                                    <div class="label">LAC</div>
+                                    <div class="value">${t.lac || '--'}</div>
+                                </div>
+                                <div class="tower-stat-tile times">
+                                    <div class="label">Times Seen</div>
+                                    <div class="value">${t.times_seen}</div>
+                                </div>
+                                <div class="tower-stat-tile wide">
+                                    <div class="label">First Seen</div>
+                                    <div class="value">${t.first_seen ? new Date(t.first_seen).toLocaleString() : '--'}</div>
+                                </div>
+                                <div class="tower-stat-tile wide">
+                                    <div class="label">Last Seen</div>
+                                    <div class="value">${t.last_seen ? new Date(t.last_seen).toLocaleString() : '--'}</div>
+                                </div>
+                                <div class="tower-stat-tile full">
+                                    <div class="label">Avg GPS Position</div>
+                                    <div class="value">${t.lat ? t.lat.toFixed(6) + ', ' + t.lon.toFixed(6) : 'Building location data...'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function closeTowerModal() { document.getElementById('towerModal').classList.remove('active'); }
+        function showAboutModal() { document.getElementById('aboutModal').classList.add('active'); }
+        function closeAboutModal() { document.getElementById('aboutModal').classList.remove('active'); }
+
+        function showLogsModal() {
+            document.getElementById('logsModal').classList.add('active');
+            fetch('/api/logs')
+                .then(r => r.json())
+                .then(logs => {
+                    const tbody = document.getElementById('logsTableBody');
+                    if (logs.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:30px;color:var(--text-dim);">No logs recorded yet</td></tr>';
+                        return;
+                    }
+                    tbody.innerHTML = logs.map(l => `
+                        <tr class="${l.anomaly ? 'anomaly-row' : ''}">
+                            <td>${l.timestamp ? new Date(l.timestamp).toLocaleString() : '--'}</td>
+                            <td style="color:var(--wifi-color)">${l.cell_id || '--'}</td>
+                            <td>${l.mcc || '--'}.${l.mnc || '--'}</td>
+                            <td>${l.lac || '--'}/${l.tac || '--'}</td>
+                            <td>${l.operator || '--'}</td>
+                            <td>${l.tech || '--'}</td>
+                            <td>${shortBand(l.band)}</td>
+                            <td>${l.dl_mhz == null ? '--' : l.dl_mhz}</td>
+                            <td>${l.enb_id == null ? '--' : l.enb_id}</td>
+                            <td>${l.sector == null ? '--' : l.sector}</td>
+                            <td>${l.signal || '--'}%</td>
+                            <td>${l.rsrp || '--'}</td>
+                            <td>${l.lat ? l.lat.toFixed(4) + ',' + l.lon.toFixed(4) : '--'}</td>
+                            <td>${l.tower_dist ? (l.tower_dist > 1000 ? (l.tower_dist/1000).toFixed(1) + 'km' : l.tower_dist.toFixed(0) + 'm') : '--'}</td>
+                        </tr>
+                    `).join('');
+                });
+        }
+
+        function closeLogsModal() { document.getElementById('logsModal').classList.remove('active'); }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+        });
+
+        updateDashboard();
+        setInterval(updateDashboard, 3000);
+    </script>
+</body>
+</html>
