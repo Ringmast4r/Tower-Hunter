@@ -1,0 +1,6 @@
+The pictures in this folder belong to Ringmast4r and are covered by the LICENSE of this repository.
+
+They show the real towerhunter.py and dashboard.html at work on a made-up modem (tools/readme/modem.py). Nothing in them is real:
+not the carrier, the towers, the SIM, the phone number, the addresses or the road.
+
+The two typefaces in them, Cinzel Decorative and DM Mono, are under the SIL Open Font License (see tools/readme/vendor/fonts).

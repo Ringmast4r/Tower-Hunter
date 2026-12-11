@@ -13,3 +13,6 @@ __pycache__/
 
 # Environment
 .env
+
+# Photographs the README tools take on the way to the pictures in docs/media
+tools/readme/frames/

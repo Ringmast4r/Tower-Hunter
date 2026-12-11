@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tower // Hunter: the README tiles</title>
+<!-- One tile for each thing the program does, and the strip at the foot. capture_tiles.py photographs them at 2x on a
+     transparent page. Nothing in the windows is drawn or typed here by hand:
+       frames/*.png       photographs of the real dashboard.html and of viewer.py's page, taken by capture_demo.py while the real
+                          towerhunter.py ran on the made-up modem (modem.py)
+       frames/log.csv     the CSV file towerhunter.py wrote on that run
+       console-run.txt    what towerhunter.py printed on that run -->
+<style>
+  @font-face { font-family: 'Cinzel Decorative'; font-weight: 700; src: url(vendor/fonts/CinzelDecorative-Bold.ttf); }
+  @font-face { font-family: 'DM Mono'; font-weight: 400; src: url(vendor/fonts/DMMono-Regular.ttf); }
+  @font-face { font-family: 'DM Mono'; font-weight: 500; src: url(vendor/fonts/DMMono-Medium.ttf); }
+  :root { --accent: #1C6879; --hot: #5fd6ea; --ink: #eef7fa; --soft: #b3c8cf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; width: 1240px; background: #000; color: var(--ink); font: 400 16px/1.6 'DM Mono', monospace; display: grid; gap: 24px; }
+  .tile { position: relative; width: 1200px; height: 400px; overflow: hidden; border-radius: 26px; border: 1.5px solid rgba(63,196,220,.36);
+    background: radial-gradient(620px 300px at var(--gx, 70%) 74%, rgba(40,150,172,.36), transparent 72%), linear-gradient(180deg, #03080a 0%, #06141a 62%, #04090c 100%); }
+  .tile canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .text { position: absolute; left: 50px; top: 0; bottom: 0; width: 478px; display: flex; flex-direction: column; justify-content: center; z-index: 3; }
+  .flip .text { left: auto; right: 44px; }
+  .no { font-weight: 500; font-size: 14px; line-height: 1; letter-spacing: .20em; color: var(--hot); }
+  .no b { font-weight: 500; color: var(--soft); padding: 0 .15em; }
+  h3 { margin: 16px 0 14px; font: 700 35px/1.10 'Cinzel Decorative', serif; letter-spacing: .01em; color: #fff; text-shadow: 0 0 26px rgba(63,196,220,.70), 0 2px 0 rgba(0,0,0,.5); }
+  p { margin: 0; color: var(--soft); font-size: 15.5px; line-height: 1.58; letter-spacing: -.012em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips span { font-weight: 500; font-size: 13px; line-height: 1; padding: 8px 11px; border-radius: 7px; color: #c9f3fb; background: rgba(63,196,220,.13); border: 1px solid rgba(63,196,220,.62); white-space: nowrap; }
+  .chips span.red { color: #ffd3d7; background: rgba(255,71,87,.14); border-color: rgba(255,71,87,.70); }
+  .stage { position: absolute; right: 22px; top: 0; bottom: 0; width: 640px; perspective: 1500px; perspective-origin: 50% 45%; z-index: 2; }
+  .flip .stage { right: auto; left: 22px; }
+  .win { position: absolute; border-radius: 12px; overflow: hidden; background: #060a0e; transform: rotateX(4deg) rotateY(-11deg);
+    box-shadow: 0 0 0 1.5px rgba(120,220,240,.38), 0 44px 50px -22px #000, 0 0 90px -14px rgba(63,196,220,.72); }
+  .flip .win { transform: rotateX(4deg) rotateY(11deg); }
+  .win.back { filter: brightness(.74) saturate(.9); }
+  .bar { height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: linear-gradient(180deg, #12242b, #0b171c); border-bottom: 1px solid rgba(120,220,240,.20); }
+  .bar i { width: 9px; height: 9px; border-radius: 50%; background: #2a444e; flex: none; }
+  .bar i:first-child { background: var(--hot); box-shadow: 0 0 7px var(--hot); }
+  .bar span { margin-left: 8px; font-weight: 500; font-size: 11.5px; line-height: 1; color: #9ccfda; white-space: nowrap; }
+  .shot { overflow: hidden; background: #16213e; }
+  .shot img { display: block; width: 100%; }
+  pre { margin: 0; padding: 12px 14px 14px; font: 400 11.2px/1.50 'DM Mono', monospace; color: #dfeef2; white-space: pre; overflow: hidden; }
+  pre u { text-decoration: none; color: var(--hot); }
+  pre b { font-weight: 500; color: #fff; }
+  pre em { font-style: normal; color: #ff8a93; }
+  pre i { font-style: normal; color: #7f9aa3; }
+  .win::after { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, rgba(255,255,255,.09), transparent 32%); pointer-events: none; }
+  .foot { position: relative; width: 1200px; height: 190px; overflow: hidden; border-radius: 26px; border: 1.5px solid rgba(63,196,220,.36);
+    background: radial-gradient(520px 170px at 24% 82%, rgba(40,150,172,.42), transparent 72%), linear-gradient(180deg, #03080a 0%, #06141a 70%, #04090c 100%); }
+  .foot canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .foot img { position: absolute; left: 60px; top: 16px; height: 158px; z-index: 2; }
+  .foot div { position: absolute; left: 506px; right: 40px; top: 0; bottom: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; }
+  .foot strong { font: 700 32px/1 'Cinzel Decorative', serif; letter-spacing: .03em; color: #fff; text-shadow: 0 0 24px rgba(63,196,220,.80); white-space: nowrap; }
+  .foot strong em { font-style: normal; color: var(--hot); padding: 0 .1em; }
+  .foot small { margin-top: 17px; font-weight: 500; font-size: 13px; line-height: 1; letter-spacing: .15em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
+  .foot small em { font-style: normal; color: var(--hot); padding: 0 .35em; }
+</style>
+</head>
+<body>
+
+<section class="tile" id="tile-serving-cell">
+  <div class="text">
+    <div class="no">01 <b>//</b> the_serving_cell</div>
+    <h3>Every reading, down to the sector</h3>
+    <p>Every six seconds it asks the modem which cell is serving it and writes the answer down: band, channel, both frequencies, the site, the sector, and how long the modem has stayed on it.</p>
+    <div class="chips"><span>25 LTE bands</span><span>site + sector</span><span>every 6 seconds</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 150px; top: 14px; width: 470px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; Current Tower</span></div><div class="shot" style="height: 188px"><img src="frames/tower-road.png" alt="" style="margin-top: -206px"></div></div>
+    <div class="win" style="left: 14px; top: 232px; width: 560px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; the line across the top</span></div><div class="shot"><img src="frames/radio-road.png" alt=""></div></div>
+  </div>
+</section>
+
+<section class="tile flip" id="tile-signal-and-place">
+  <div class="text">
+    <div class="no">02 <b>//</b> how_loud_and_where</div>
+    <h3>How loud it was, and where you were</h3>
+    <p>RSRP, RSRQ, RSSI and SINR go into every reading, and the GPS fix next to them: from gpsd, or from the modem's own GPS when gpsd is not running. With an OpenCellID key it also looks up the tower and works out how far away it stands.</p>
+    <div class="chips"><span>4 signal figures</span><span>gpsd or modem GPS</span><span>distance to the tower</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 20px; top: 14px; width: 600px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; GPS</span></div><div class="shot"><img src="frames/fix-road.png" alt=""></div></div>
+    <div class="win" style="left: 74px; top: 100px; width: 480px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; Signal Strength</span></div><div class="shot"><img src="frames/signal-road.png" alt=""></div></div>
+  </div>
+</section>
+
+<section class="tile" id="tile-alerts">
+  <div class="text">
+    <div class="no">03 <b>//</b> what_looks_wrong</div>
+    <h3>Three things that look wrong</h3>
+    <p>An alert when the modem changes towers three times within a minute, when a tower sends a country code that is not a US one, and when a tower is louder than -80 dBm. None of them proves a fake tower. They tell you where to look.</p>
+    <div class="chips"><span class="red">RAPID_TOWER_CHANGE</span><span class="red">UNUSUAL_MCC</span><span class="red">STRONG_SIGNAL</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 30px; top: 24px; width: 580px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; Alerts</span></div><div class="shot"><img src="frames/alerts-mast.png" alt=""></div></div>
+  </div>
+</section>
+
+<section class="tile flip" id="tile-towers">
+  <div class="text">
+    <div class="no">04 <b>//</b> every_tower_it_met</div>
+    <h3>Every tower it has met</h3>
+    <p>One entry for each cell: who runs it, when it was first and last seen, how often, and the average of where you were while it served you. Here it is the mast that sent 001.01.</p>
+    <div class="chips"><span>first seen</span><span>last seen</span><span>times seen</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 85px; top: 8px; width: 470px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; Discovered Towers</span></div><div class="shot"><img src="frames/towers.png" alt=""></div></div>
+  </div>
+</section>
+
+<section class="tile" id="tile-log">
+  <div class="text">
+    <div class="no">05 <b>//</b> the_log</div>
+    <h3>Nothing is thrown away</h3>
+    <p>Every reading goes into a SQLite database and into a CSV file for the day. The dashboard lists the last 500 with the alerts marked in red.</p>
+    <div class="chips"><span>SQLite</span><span>one CSV file a day</span><span>29 columns</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 10px; top: 14px; width: 604px"><div class="bar"><i></i><i></i><i></i><span>dashboard.html &gt; Scan History</span></div><div class="shot" style="height: 166px"><img src="frames/history.png" alt="" style="width: 942px; max-width: none; margin: -74px 0 0 -14px"></div></div>
+    <div class="win" style="left: 30px; top: 214px; width: 596px"><div class="bar"><i></i><i></i><i></i><span id="csv-name"></span></div><pre id="csv"></pre></div>
+  </div>
+</section>
+
+<section class="tile flip" id="tile-viewer">
+  <div class="text">
+    <div class="no">06 <b>//</b> the_viewer</div>
+    <h3>Read it back without the modem</h3>
+    <p>viewer.py opens the same database on any machine: the totals, the latest reading, the towers, the alert history, and the whole log as JSON or CSV. It collects nothing while it runs.</p>
+    <div class="chips"><span>port 8889</span><span>JSON + CSV export</span><span>only reads</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 20px; top: 20px; width: 600px"><div class="bar"><i></i><i></i><i></i><span>python3 viewer.py</span></div><div class="shot" style="height: 326px; background: #0d0d14"><img src="frames/viewer.png" alt="" style="margin-top: -146px"></div></div>
+  </div>
+</section>
+
+<section class="tile" id="tile-terminal">
+  <div class="text">
+    <div class="no">07 <b>//</b> where_it_runs</div>
+    <h3>On the handheld, or from the next room</h3>
+    <p>Run it on the Linux handheld that has the modem and open the dashboard from any browser on the network. Or run towerhunter-remote.py on a laptop: it asks the handheld over SSH and keeps the log on the laptop.</p>
+    <div class="chips"><span>towerhunter.py</span><span>towerhunter-remote.py</span><span>remote-viewer.py</span></div>
+  </div>
+  <div class="stage">
+    <div class="win" style="left: 18px; top: 14px; width: 604px"><div class="bar"><i></i><i></i><i></i><span>sudo python3 towerhunter.py</span></div><pre id="console" style="font-size: 10.6px; line-height: 1.46"></pre></div>
+  </div>
+</section>
+
+<section class="foot" id="foot">
+  <img id="cut" alt="">
+  <div><strong>Tower<em>//</em>Hunter</strong><small>Ringmast4r<em>·</em>it only listens to your own modem</small></div>
+</section>
+
+<script type="module">
+  // the picture behind every tile: rings going out from a mast, and readings in the air
+  const rand = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  document.querySelectorAll('.tile, .foot').forEach((tile, k) => {
+    const foot = tile.className === 'foot', W = 1200, H = tile.offsetHeight, c = document.createElement('canvas'), x = c.getContext('2d'), r = rand(140 + k * 7);
+    const gx = foot ? 0.24 : tile.classList.contains('flip') ? 0.30 : 0.70;
+    tile.style.setProperty('--gx', gx * 100 + '%');
+    c.width = W * 2; c.height = H * 2; x.scale(2, 2); tile.prepend(c);
+    for (let i = 0; i < 9; i++) {
+      const s = 0.25 + i * 0.26, a = 0.34 * (1 - i / 9) ** 1.4;
+      x.beginPath(); x.ellipse(W * gx, H * 0.80, 230 * s, 120 * s, 0, 0, Math.PI * 2);
+      x.strokeStyle = `rgba(63,196,220,${a})`; x.lineWidth = 1.4; x.stroke();
+    }
+    for (let i = 0; i < (foot ? 50 : 90); i++) {
+      const px = W * (gx + (r() + r() - 1) * 0.62), py = H * (0.05 + 0.92 * r()), s = 0.6 + 2.2 * r() ** 3, g = x.createRadialGradient(px, py, 0, px, py, s * 3);
+      g.addColorStop(0, `rgba(${190 + 55 * r()},246,255,${0.35 + 0.5 * r()})`); g.addColorStop(0.3, 'rgba(63,196,220,.28)'); g.addColorStop(1, 'rgba(63,196,220,0)'); x.fillStyle = g; x.fillRect(px - 9, py - 9, 18, 18);
+    }
+  });
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const lines = async file => (await (await fetch(file)).text()).replace(/\n$/, '').split('\n');
+
+  // the day's CSV file: its heading and its last lines, each cut where the window ends
+  const csv = (await lines('frames/log.csv')).map(l => l.replace(/\r$/, '')), wide = 82;
+  const cut = l => esc(l.length > wide ? l.slice(0, wide - 2) + ' …' : l);
+  document.getElementById('csv-name').textContent = 'logs/towerhunter_' + csv[1].slice(0, 10).replace(/-/g, '') + '.csv';
+  document.getElementById('csv').innerHTML = [`<u>${cut(csv[0])}</u>`, ...csv.slice(-6).map(cut)].join('\n');
+  document.querySelector('.tile#tile-log .chips span:last-child').textContent = csv[0].split(',').length + ' columns';
+
+  // what the program printed: its start, then the minute in which the mast took the modem
+  const out = await lines('console-run.txt');
+  const first = out.findIndex(l => /^\s+! /.test(l)), last = out.length - 1 - [...out].reverse().findIndex(l => /^\s+! /.test(l));
+  const paint = l => esc(l).replace(/^(\[[\d:]+\])(.*)$/, '<i>$1</i>$2').replace(/^(\s+! \w+)(.*)$/, '<em>$1</em>$2').replace(/^(={5,})$/, '<i>$1</i>').replace(/^(  TOWERHUNTER.*)$/, '<b>$1</b>');
+  const start = out.findIndex(l => /^={5,}/.test(l)), head = out.findIndex(l => /^\[\d/.test(l));
+  document.getElementById('console').innerHTML = [...out.slice(start, head + 2), '...', ...out.slice(first - 1, last + 2)].filter(l => l.trim()).map(paint).join('\n');
+
+  // nothing may be cut off: the capture stops when a text is wider than its window or a window leaves its tile
+  window.tooBig = () => [...document.querySelectorAll('pre')].filter(p => p.scrollWidth > p.clientWidth + 1)
+    .map(p => p.textContent.slice(0, 50) + ': ' + p.scrollWidth + ' > ' + p.clientWidth)
+    .concat([...document.querySelectorAll('.tile .win')].filter(w => w.offsetTop + w.offsetHeight > 392).map(w => w.closest('.tile').id + ': window ends at ' + (w.offsetTop + w.offsetHeight)));
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

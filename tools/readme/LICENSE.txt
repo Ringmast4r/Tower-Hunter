@@ -1,0 +1,7 @@
+Everything in this folder is covered by the LICENSE of this repository, except what is in vendor/:
+
+three.js is under the MIT licence (vendor/LICENSE.txt). The typefaces Cinzel Decorative and DM Mono are under the SIL Open Font
+License (vendor/fonts/OFL-CinzelDecorative.txt, vendor/fonts/OFL-DMMono.txt).
+
+hero.html, hero.js, type.html and tiles.html draw the top hat, the towers and the tiles. modem.py is a made-up modem: it lets the
+real towerhunter.py run on any PC for the pictures. console-run.txt is what the program printed on that run.

@@ -1,0 +1,43 @@
+[*] Modem index 0
+
+============================================================
+  TOWERHUNTER v3.0 - SimTrack
+  SIMCOM INCORPORATED SIMCOM_SIM7600G-H
+  Dashboard: http://0.0.0.0:8888
+============================================================
+
+[16:20:00] Cell: 064CB902 | Signal: 42% | GPS: 39.828300, -98.579500
+[16:20:06] Cell: 064CB902 | Signal: 46% | GPS: 39.828300, -98.577816
+[16:20:12] Cell: 064CB902 | Signal: 47% | GPS: 39.828300, -98.576132
+[16:20:18] Cell: 064CB902 | Signal: 49% | GPS: 39.828300, -98.574447
+[16:20:24] Cell: 064CB902 | Signal: 53% | GPS: 39.828300, -98.572763
+[16:20:30] Cell: 064CB902 | Signal: 56% | GPS: 39.828300, -98.571079
+[16:20:36] Cell: 064CB902 | Signal: 56% | GPS: 39.828300, -98.569395
+[16:20:42] Cell: 064CB902 | Signal: 55% | GPS: 39.828300, -98.567711
+[16:20:48] Cell: 064CBD01 | Signal: 45% | GPS: 39.828300, -98.566026
+[16:20:54] Cell: 064CBD01 | Signal: 46% | GPS: 39.828300, -98.564342
+[16:21:00] Cell: 064CBD01 | Signal: 47% | GPS: 39.828300, -98.562658
+[16:21:06] Cell: 064CBD01 | Signal: 50% | GPS: 39.828300, -98.560974
+[16:21:12] Cell: 064CBD01 | Signal: 53% | GPS: 39.828300, -98.559289
+[16:21:18] Cell: 064CBD01 | Signal: 53% | GPS: 39.828300, -98.557605
+[16:21:24] Cell: 064CBD01 | Signal: 51% | GPS: 39.828300, -98.555921
+[16:21:30] Cell: 064CBD01 | Signal: 51% | GPS: 39.828300, -98.554237
+[16:21:36] Cell: 064CC203 | Signal: 45% | GPS: 39.828300, -98.552553
+[16:21:42] Cell: 064CC203 | Signal: 46% | GPS: 39.828300, -98.550868
+[16:21:48] Cell: 064CC203 | Signal: 49% | GPS: 39.828300, -98.549184
+[16:21:54] Cell: 064CC203 | Signal: 54% | GPS: 39.828300, -98.547500
+[16:22:00] Cell: 00000101 | Signal: 100% | GPS: 39.828300, -98.545816
+  ! UNUSUAL_MCC: Non-US MCC: 001
+  ! STRONG_SIGNAL: Unusual signal: -58.0 dBm
+[16:22:06] Cell: 064CC203 | Signal: 57% | GPS: 39.828300, -98.544132
+  ! RAPID_TOWER_CHANGE: 3 changes in 60s
+[16:22:12] Cell: 00000101 | Signal: 100% | GPS: 39.828300, -98.542447
+  ! RAPID_TOWER_CHANGE: 4 changes in 60s
+  ! UNUSUAL_MCC: Non-US MCC: 001
+  ! STRONG_SIGNAL: Unusual signal: -58.0 dBm
+[16:22:18] Cell: 064CC203 | Signal: 57% | GPS: 39.828300, -98.540763
+  ! RAPID_TOWER_CHANGE: 5 changes in 60s
+[16:22:24] Cell: 064CC203 | Signal: 53% | GPS: 39.828300, -98.539079
+[16:22:30] Cell: 064CC203 | Signal: 49% | GPS: 39.828300, -98.537395
+
+[*] Stopping...
